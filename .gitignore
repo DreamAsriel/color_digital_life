@@ -1,0 +1,14 @@
+# 运行时数据
+data/
+runtime/
+__pycache__/
+*.py[cod]
+*.log
+
+# 编辑器
+.vscode/
+.idea/
+
+# 备份
+*.zip
+!runtime/python-*.zip

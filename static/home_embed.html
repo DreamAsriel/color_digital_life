@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>家</title>
+<style>*{margin:0;padding:0;box-sizing:border-box}html,body{width:100%;height:100%;background:#f7f3ea;overflow:hidden}canvas{display:block}</style>
+</head>
+<body>
+<script src="/static/js/vendor/three.min.js"></script>
+<script src="/static/js/vendor/OrbitControls.js"></script>
+<script src="/static/js/vendor/GLTFLoader.js"></script>
+<script>
+// ========= 初始化 =========
+const scene = new THREE.Scene();
+scene.fog = new THREE.FogExp2(0xf7f3ea,0.08);
+scene.background = new THREE.Color(0xf7f3ea);
+
+const camera = new THREE.PerspectiveCamera(60,window.innerWidth/window.innerHeight,0.1,2000);
+camera.position.set(8,12,14);
+
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(window.innerWidth,window.innerHeight);
+document.body.appendChild(renderer.domElement);
+
+// 灯光！不打就黑乎乎
+const ambientLight = new THREE.AmbientLight(0xfff2dd,0.65);
+scene.add(ambientLight);
+const dirLight = new THREE.DirectionalLight(0xffe8b8,0.75);
+dirLight.position.set(12,20,8);
+scene.add(dirLight);
+
+// 轨道控制器 = 拖动旋转 + 滚轮缩放
+const controls = new THREE.OrbitControls(camera,renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.05;
+
+// 主环境（家）模型：沿用原 DESKTOP 家.html 的加载逻辑，改用项目内模型与本地 Three.js。
+const loader = new THREE.GLTFLoader();
+loader.load('/static/models/home.glb',
+(model)=>{
+  scene.add(model.scene);
+  console.log("模型加载完成");
+},
+(xhr)=>console.log("加载中",xhr.loaded),
+(err)=>console.error("加载失败",err)
+);
+
+// 点击拾取（简易版）
+const raycaster = new THREE.Raycaster();
+const mouse = new THREE.Vector2();
+window.addEventListener('click',(e)=>{
+  mouse.x = (e.clientX/window.innerWidth)*2 -1;
+  mouse.y = -(e.clientY/window.innerHeight)*2 +1;
+  raycaster.setFromCamera(mouse,camera);
+  const hit = raycaster.intersectObjects(scene.children,true);
+  if(hit[0]){
+    console.log("点到了：",hit[0].object);
+  }
+})
+
+// 渲染循环
+function animate(){
+  requestAnimationFrame(animate);
+  controls.update();
+  renderer.render(scene,camera);
+}
+animate();
+
+window.addEventListener('resize',()=>{
+  camera.aspect = window.innerWidth/window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth,window.innerHeight);
+})
+</script>
+</body>
+</html>
